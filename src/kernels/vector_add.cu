@@ -15,6 +15,12 @@ __global__ void VectorAddKernel(const float* __restrict__ a, const float* __rest
   // 1. Compute 1D global thread index (use std::size_t to avoid 32-bit overflow).
   // 2. Guard out-of-bounds threads (idx >= count).
   // 3. Write c[idx] = a[idx] + b[idx].
+  std::size_t tidx = static_cast<std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+  if (tidx >= count) {
+    return;
+  }
+
+  c[tidx] = a[tidx] + b[tidx];
 }
 
 }  // namespace
