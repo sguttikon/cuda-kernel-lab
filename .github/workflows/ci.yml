@@ -22,12 +22,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Install clang-format
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends clang-format
       - name: Check formatting
-        run: git ls-files -z '*.hpp' '*.cpp' '*.cu' '*.cuh' | xargs -0 -r clang-format --dry-run --Werror
+        run: git ls-files -z '*.hpp' '*.cpp' '*.cu' '*.cuh' | xargs -0 -r clang-format-18 --dry-run --Werror
 
   python:
     name: Python lint & tests
