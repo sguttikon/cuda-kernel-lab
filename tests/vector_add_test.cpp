@@ -16,33 +16,50 @@ using cuda_kernel_lab::MakeDeviceBuffer;
 using cuda_kernel_lab::MakeStream;
 using cuda_kernel_lab::Upload;
 
-TEST(VectorAddTest, HandlesNonMultipleOfBlockSize) {
-  constexpr std::size_t kCount = (1 << 18) + 13;
-  std::vector<float> h_a(kCount);
-  std::vector<float> h_b(kCount);
-  std::vector<float> h_c(kCount, 0.0f);
-  for (std::size_t i = 0; i < kCount; ++i) {
+namespace {
+
+// Exact comparison is valid: IEEE fp32 add is identical on host and device.
+void ExpectMatchesCpu(std::size_t count) {
+  std::vector<float> h_a(count);
+  std::vector<float> h_b(count);
+  std::vector<float> h_c(count, 0.0f);
+  for (std::size_t i = 0; i < count; ++i) {
     h_a[i] = static_cast<float>(i % 97) * 0.25f;
     h_b[i] = static_cast<float>(i % 53) * -0.5f;
   }
 
-  auto d_a = MakeDeviceBuffer<float>(kCount);
-  auto d_b = MakeDeviceBuffer<float>(kCount);
-  auto d_c = MakeDeviceBuffer<float>(kCount);
+  auto d_a = MakeDeviceBuffer<float>(count);
+  auto d_b = MakeDeviceBuffer<float>(count);
+  auto d_c = MakeDeviceBuffer<float>(count);
   const auto stream = MakeStream();
   ASSERT_TRUE(d_a.data && d_b.data && d_c.data && stream);
 
   ASSERT_TRUE(Upload(d_a, h_a, stream.get()));
   ASSERT_TRUE(Upload(d_b, h_b, stream.get()));
-  ASSERT_TRUE(
-      LaunchVectorAdd(d_a.data.get(), d_b.data.get(), d_c.data.get(), kCount, stream.get()));
+  ASSERT_TRUE(LaunchVectorAdd(d_a.data.get(), d_b.data.get(), d_c.data.get(), count, stream.get()));
   ASSERT_TRUE(Download(h_c, d_c, stream.get()));
   ASSERT_EQ(cudaStreamSynchronize(stream.get()), cudaSuccess);
 
-  for (std::size_t i = 0; i < kCount; ++i) {
-    EXPECT_NEAR(h_c[i], h_a[i] + h_b[i], 1e-5f);
+  for (std::size_t i = 0; i < count; ++i) {
+    EXPECT_EQ(h_c[i], h_a[i] + h_b[i]) << "i=" << i;
   }
 }
+
+}  // namespace
+
+TEST(VectorAddTest, HandlesNonMultipleOfBlockSize) { ExpectMatchesCpu((1 << 18) + 13); }
+
+// Below one warp, around one block (256 threads), and one past it.
+TEST(VectorAddTest, HandlesSmallAndBoundaryCounts) {
+  constexpr std::size_t kCounts[] = {1, 2, 3, 255, 256, 257};
+  for (const std::size_t count : kCounts) {
+    SCOPED_TRACE(count);
+    ExpectMatchesCpu(count);
+  }
+}
+
+// 16384 blocks of 256 threads, with a partial last block.
+TEST(VectorAddTest, HandlesLargeCount) { ExpectMatchesCpu((1 << 22) + 13); }
 
 TEST(VectorAddTest, RejectsHostSizeMismatch) {
   auto d_a = MakeDeviceBuffer<float>(16);

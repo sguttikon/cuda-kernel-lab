@@ -37,10 +37,10 @@ ctest --test-dir build-dbg --output-on-failure
 # Device memory, shared-memory race, and warp sync checks
 ./scripts/trt_shell.sh cmake --build build --target sanitize
 
-# Isolated DRAM bandwidth & latency benchmark
-./build/bench_kernels
+# Isolated DRAM bandwidth & latency benchmark (container build)
+./scripts/trt_shell.sh ./build/bench_kernels
 
-# Nsight Compute kernel roofline profile
+# Nsight Compute roofline profile: writes an untracked .ncu-rep; not yet run for the baseline
 ./scripts/trt_shell.sh ncu --set full -o benchmarks/vector_add_ncu ./build/bench_kernels
 ```
 
