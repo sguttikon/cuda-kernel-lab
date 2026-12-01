@@ -21,7 +21,7 @@ ctest --test-dir build --output-on-failure
 
 ### Container Build (CUDA 13.0.2 Reference)
 ```bash
-${DOCKER:-docker} build -t spatial-perception-trt:25.11 docker/
+./scripts/trt_shell.sh --build-image
 ./scripts/trt_shell.sh bash -c "cmake -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j && ln -sf build/compile_commands.json ."
 ./scripts/trt_shell.sh ctest --test-dir build --output-on-failure
 ```
