@@ -1,5 +1,5 @@
 # Local dev image: NGC TensorRT plus Eigen and GoogleTest for in-container tests.
-# Build once: docker build -t spatial-perception-trt:25.11 docker/
+# Build once: ./scripts/trt_shell.sh --build-image
 FROM nvcr.io/nvidia/tensorrt:25.11-py3
 
 RUN apt-get update \

@@ -21,7 +21,7 @@ ctest --test-dir build --output-on-failure
 
 ### Container Build (CUDA 13.0.2 Reference)
 ```bash
-${DOCKER:-docker} build -t spatial-perception-trt:25.11 docker/
+./scripts/trt_shell.sh --build-image
 ./scripts/trt_shell.sh bash -c "cmake -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j && ln -sf build/compile_commands.json ."
 ./scripts/trt_shell.sh ctest --test-dir build --output-on-failure
 ```
@@ -37,10 +37,10 @@ ctest --test-dir build-dbg --output-on-failure
 # Device memory, shared-memory race, and warp sync checks
 ./scripts/trt_shell.sh cmake --build build --target sanitize
 
-# Isolated DRAM bandwidth & latency benchmark
-./build/bench_kernels
+# Isolated DRAM bandwidth & latency benchmark (container build)
+./scripts/trt_shell.sh ./build/bench_kernels
 
-# Nsight Compute kernel roofline profile
+# Nsight Compute roofline profile: writes an untracked .ncu-rep; not yet run for the baseline
 ./scripts/trt_shell.sh ncu --set full -o benchmarks/vector_add_ncu ./build/bench_kernels
 ```
 
@@ -48,6 +48,8 @@ ctest --test-dir build-dbg --output-on-failure
 
 | Kernel | Pattern | Status | Isolated P50 (ms) | Effective BW (GB/s) | Peak DRAM (%) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `vector_add` | 1D coalesced indexing, bounds guard | `[UNTESTED]` | — | — | — |
+| `vector_add` | 1D coalesced indexing, bounds guard | `[VERIFIED]` | 0.8643 | 931.8 | 92.4 |
 | `preprocess` | Strided `HWC` `uint8` BGR → planar `NCHW` `float32` RGB | planned | — | — | — |
 | `backproject` | Metric depth `Z = f*B/(d + doffs)` + 3D optical projection | planned | — | — | — |
+
+`vector_add` context (log: `benchmarks/vector_add_baseline.log`, commit `8f9743d`): RTX 4090 sm_89, FP32, N = 2^26 (3 x 256 MiB), 256 threads/block, warmup 20, 200 iters, kernel-only CUDA events. Peak is nominal (10501 MHz x 384-bit = 1008.1 GB/s); the observed memory clock was 10251 MHz in P2 (sampled after the run). Not an `ncu` measurement.
