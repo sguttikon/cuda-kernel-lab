@@ -52,4 +52,4 @@ ctest --test-dir build-dbg --output-on-failure
 | `preprocess` | Strided `HWC` `uint8` BGR → planar `NCHW` `float32` RGB | planned | — | — | — |
 | `backproject` | Metric depth `Z = f*B/(d + doffs)` + 3D optical projection | planned | — | — | — |
 
-`vector_add` context (log: `benchmarks/vector_add_baseline.log`, commit `c0443ae`): RTX 4090 sm_89, FP32, N = 2^26 (3 x 256 MiB), 256 threads/block, warmup 20, 200 iters, kernel-only CUDA events. Peak is nominal (10501 MHz x 384-bit = 1008.1 GB/s); the observed memory clock was 10251 MHz in P2 (sampled after the run). Not an `ncu` measurement.
+`vector_add` context (log: `benchmarks/vector_add_baseline.log`, commit `8f9743d`): RTX 4090 sm_89, FP32, N = 2^26 (3 x 256 MiB), 256 threads/block, warmup 20, 200 iters, kernel-only CUDA events. Peak is nominal (10501 MHz x 384-bit = 1008.1 GB/s); the observed memory clock was 10251 MHz in P2 (sampled after the run). Not an `ncu` measurement.

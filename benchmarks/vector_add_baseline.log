@@ -1,7 +1,8 @@
 # vector_add baseline. Run by the repo owner via: ./scripts/trt_shell.sh ./build/bench_kernels
 # Env: container spatial-perception-trt:25.11 (NGC TensorRT 25.11, 10.14.1), nvcc 13.0.88, CMake 4.5.1, Release, sm_89.
-# Verified build/test/sanitize at the same commit: ctest 5/5, compute-sanitizer memcheck/racecheck/synccheck 0 errors.
-commit=c0443ae
+# Verified at the same commit: compute-sanitizer memcheck/racecheck/synccheck 0 errors, 5/5 tests under sanitizer.
+# Identical results were recorded earlier at c0443ae (before the cosmetic TODO cleanup).
+commit=8f9743d
 gpu=NVIDIA GeForce RTX 4090 sm=8.9 mem_clock_mhz=10501 bus_bits=384 l2_mib=72 peak_gbps=1008.1
 clocks_after_run(sm_mhz,mem_mhz,pstate)=2685 MHz, 10251 MHz, P2
 precision=FP32 shape=[67108864] batch=1 warmup=20 iters=200
