@@ -1,0 +1,21 @@
+---
+paths:
+  - "include/**/*.hpp"
+  - "src/**/*.cpp"
+  - "tests/**/*.cpp"
+  - "include/**/*.cuh"
+  - "src/**/*.cuh"
+  - "src/**/*.cu"
+  - "tests/**/*.cu"
+  - "benchmarks/**/*.cpp"
+---
+- **Style Guide:** Follow the **Google C++ Style Guide** (naming: `PascalCase` types/functions, `snake_case` variables, `snake_case_` private fields, `kConstantName` constants) enforced via `.clang-format` (`BasedOnStyle: Google`), paired with **ISO C++ Core Guidelines** and **NVIDIA CUDA C++ Best Practices**. Keep comments terse (1–3 lines max at interfaces; never narrate obvious code).
+- **Modern C++20 Safety:** Enforce RAII, `std::unique_ptr`/`std::shared_ptr`, `const`/`constexpr` correctness, `enum class`, `std::string_view`, and `std::span` / `Eigen::Ref` / `Eigen::Map` (with stride awareness) for non-owning views. Keep `.cu`/`.cuh` headers free of heavy C++20 `<ranges>`/`<format>` templates for `CUDA 13.0` (`nvcc`) compatibility. No raw `new`/`delete`, C-style casts, or `using namespace std;` in headers.
+- **Layout:** Public declarations in `include/cuda_kernel_lab/`, private RAII headers in `src/common/`, kernels in `src/kernels/`, tests in `tests/`, benchmarks in `benchmarks/`. Keep CUDA types out of public library headers where practical.
+- **Ownership:** One small move-only RAII type per resource: flat `DeviceBuffer<T>{data, size}`, `Stream`, `Event` (`unique_ptr` + custom deleter, built by `MakeX()` factories that leave the owner empty on failure).
+- **Errors:** `CUDA_CHECK(call)` logs call site and returns `bool` (`[[nodiscard]]`, never aborts or throws); propagate it, check every launch via `cudaGetLastError()`. Host-device copies (`Upload`/`Download`) check `host.size()` in every build type.
+- **Headers:** Google include guards (`CUDA_KERNEL_LAB_<PATH>_HPP_`), not `#pragma once`.
+- **Hot Path:** Zero heap allocation or `cudaDeviceSynchronize()` per frame. Guard hot-path Eigen tests with `EIGEN_RUNTIME_NO_MALLOC`.
+- **Kernels & Stereo Math:** Pass width, height, and pitch (bytes) explicitly; use `__restrict__` on non-aliasing pointers; state layout and units (`target_from_source`, REP-103); handle non-multiple block sizes; enforce `Z = f * B / (d + doffs)` and validity masks.
+- **Simplicity:** Free functions before classes; no interface until a second implementation exists.
+- **Testing & Verification:** Test each kernel against a CPU reference; format with `clang-format`, compile cleanly (`-Wall -Wextra -Werror`), and verify under `-fsanitize=address,undefined` and `compute-sanitizer`.

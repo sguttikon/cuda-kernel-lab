@@ -1,0 +1,24 @@
+[tool.pytest.ini_options]
+pythonpath = ["python", "benchmarks"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "D", "UP", "B", "ANN", "SIM", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D103", "ANN"]  # Test names describe themselves; skip annotation boilerplate in tests.
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.pyright]
+pythonVersion = "3.12"
+include = ["python", "benchmarks", "tests"]
+typeCheckingMode = "standard"
+venvPath = "."
+venv = ".venv"
+extraPaths = ["python", "benchmarks"]

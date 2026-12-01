@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  format:
+    name: clang-format
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install clang-format
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang-format
+      - name: Check formatting
+        run: git ls-files -z '*.hpp' '*.cpp' '*.cu' '*.cuh' | xargs -0 -r clang-format --dry-run --Werror
+
+  python:
+    name: Python lint & tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install tools
+        if: hashFiles('**/*.py') != ''
+        run: python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+      - name: Lint, typecheck, and check formatting
+        if: hashFiles('**/*.py') != ''
+        run: |
+          .venv/bin/ruff check .
+          .venv/bin/ruff format --check .
+          .venv/bin/pyright
+      - name: Syntax & unit tests
+        if: hashFiles('**/*.py') != ''
+        run: |
+          git ls-files -z '*.py' | xargs -0 -r .venv/bin/python -m py_compile
+          .venv/bin/pytest
+
+  cuda-build:
+    name: CUDA build (no GPU)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build & clang-tidy in CUDA container
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/workspace" -w /workspace \
+            nvcr.io/nvidia/tensorrt:25.11-py3 bash -c "
+              apt-get update &&
+              DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends libgtest-dev clang-tidy jq &&
+              pip install --no-cache-dir cmake==4.5.1 &&
+              cmake -B build -DCMAKE_BUILD_TYPE=Release &&
+              cmake --build build --parallel \$(nproc) &&
+              jq -r '.[].file | select(endswith(\".cpp\"))' build/compile_commands.json | xargs -r clang-tidy -p build
+            "

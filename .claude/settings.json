@@ -1,0 +1,55 @@
+{
+  "enabledPlugins": {
+    "context7@claude-plugins-official": true,
+    "clangd-lsp@claude-plugins-official": true,
+    "pyright-lsp@claude-plugins-official": true
+  },
+  "permissions": {
+    "allow": [
+      "Bash(cmake -B *)",
+      "Bash(cmake --build *)",
+      "Bash(ctest --test-dir *)",
+      "Bash(compute-sanitizer *)",
+      "Bash(ncu *)",
+      "Bash(nsys profile *)",
+      "Bash(trtexec *)",
+      "Bash(nvidia-smi *)",
+      "Bash(nvcc --version)",
+      "Bash(.venv/bin/ruff *)",
+      "Bash(.venv/bin/pytest *)",
+      "Bash(.venv/bin/pyright*)",
+      "Bash(.venv/bin/python -m py_compile *)",
+      "Bash(clang-format *)",
+      "Bash(clang-tidy *)",
+      "Bash(git status)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git ls-files *)",
+      "Bash(git rev-parse *)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Edit(./.env*)",
+      "Write(./.env*)",
+      "Read(./secrets/**)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.netrc)",
+      "Read(./**/*.pem)",
+      "Read(./**/*.key)",
+      "Read(./credentials/**)",
+      "Bash(rm -rf *)",
+      "Bash(rm -fr *)",
+      "Bash(git reset --hard*)",
+      "Bash(git clean*)",
+      "Bash(git push)",
+      "Bash(git push *)",
+      "Bash(gh *)",
+      "Bash(curl *)",
+      "Bash(wget *)",
+      "Bash(docker push*)",
+      "Bash(huggingface-cli upload*)"
+    ]
+  }
+}

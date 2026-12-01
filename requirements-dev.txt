@@ -1,0 +1,5 @@
+# Python 3.12 only. Lint, type check, and tests (local and CI); not for deployment images.
+-r requirements.txt
+pyright==1.1.414
+pytest==9.2.0
+ruff==0.17.6

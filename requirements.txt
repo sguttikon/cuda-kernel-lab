@@ -1,0 +1,4 @@
+# Python 3.12 only: matches the TensorRT container and pyproject.toml (ruff py312, pyright 3.12).
+# Offline tools (reference baseline, synthetic input prep). Versions are independent of the C++ stack.
+numpy==2.5.5
+opencv-python-headless==4.14.0.94
